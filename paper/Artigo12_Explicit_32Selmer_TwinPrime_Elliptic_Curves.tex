@@ -1,0 +1,534 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[margin=1.0in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black,
+  pdftitle={Explicit 32-Selmer Descent on Twin-Prime Elliptic Curves},
+  pdfauthor={Leonardo Arzeno}]{hyperref}
+
+\numberwithin{equation}{section}
+\emergencystretch=2.0em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Nm}{\mathrm{N}}
+\newcommand{\Sha}{\mathrm{Sha}}
+\newcommand{\Sel}{\mathrm{Sel}}
+\newcommand{\CT}{\mathrm{CT}}
+\newcommand{\Br}{\operatorname{Br}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Cor}{\operatorname{Cor}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\divv}{\operatorname{div}}
+\newcommand{\disc}{\operatorname{disc}}
+
+\title[Explicit $32$-Selmer Descent on Twin-Prime Curves]{Explicit $32$-Selmer Descent on Twin-Prime Elliptic Curves}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0536-4673}{0009-0006-0536-4673}. Companion scripts (\texttt{ct32.py}, \texttt{conica\_biquad.py}, \texttt{conica\_biquad\_par.py}, \texttt{verify\_artigo12\_32selmer\_cert.py}) and certificate archive (\texttt{selmer32\_certified\_a4.json}) accompany this manuscript. AI coding and writing assistants were used during computation, code generation, and manuscript drafting.}
+\date{December 30, 2026}
+
+\subjclass[2020]{Primary 11G05; Secondary 11G40, 11R18, 11R34, 11Y40}
+\keywords{Twin-prime elliptic curves, $32$-Selmer group, $8 \times 2$ Cassels--Tate pairing, Stamminger $8$-coverings, Grothendieck purity, biquadratic conic descent, Kuroda units, Tate--Shafarevich group}
+
+\begin{document}
+
+\begin{abstract}
+Let $E_p : y^2 = x(x - 2)(x - p)$ be the twin-prime elliptic curve associated with an odd twin-prime pair $(q, p) = (p - 2, p)$, $p \ge 7$, and let $E'_p : Y^2 = X(X^2 + 2(p + 2)X + q^2)$ be its $2$-isogenous quotient by $\langle(0, 0)\rangle$. In our companion paper~\cite{Arzeno2026A9}, explicit $4$-, $8$-, and $16$-Selmer descents algebraically resolved $702/704$ ($99.72\%$) of all twin primes $7 \le p \le 50{,}000$, leaving only the two order-$256$ $\Sha$ targets $p = 19753$ and $p = 27409$ (whose rank~$0$ previously required Gross--Zagier--Kolyvagin via $L(E_p, 1) > 0$).
+
+In this paper we construct and prove a completely algebraic, GRH-free, BSD-free, and $L$-function-free \textbf{$32$-Selmer descent} on $E_p$, realized as the $8 \times 2$ Cassels--Tate pairing $\CT_{32}(E_p) := \langle [C_8^\pm],\, e'_1 \rangle_{\CT(E'_p/\Q)}$ on the explicit Stamminger $8$-coverings $C_8^\pm \subset \PP^3_\Q$ of $E'_p$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Brauer--corestriction formula, local constancy, and target invariance (Theorem~\ref{thm:ct32_formula}):} Re-embedding $D_2$ via the $K$-rational theta linear system $|d_K|$ ($K = \Q(\sqrt{2p})$) and diagonalizing the resulting quadric pencil over the totally real octic splitting field $\Omega' = \Q(\sqrt{2}, \sqrt{p}, \sqrt{\sqrt{2p}(d_r + \sqrt{2p})})$, any tangent plane $q_j$ to a singular cone combines with the explicit $K$-rational square-root quadric $w(y)$ ($w^2 = k\,f_K(r(y))$) to form $g(y) = q_j(r(y))\,w(y)$ with even divisor $\divv_{C_8}(g) = 2(r^*(d_K) + r^*(r_j))$ of class $T'_\theta$. Corestriction yields
+  \[
+    \CT_{32}(E_p) \;=\; \prod_{v \text{ of }\Q}\prod_{u \mid v} \bigl(q_j(r(y_v))\,w(y_v),\; \gamma\bigr)_{\!\Omega'_u},
+    \qquad
+    y_v \in C_8^\pm(\Q_v),
+  \]
+  for any $\gamma \in \Omega'^\times$ whose norm $N_{\Omega'/K}(\gamma)$ lies in any of the four admissible cosets $\{a, 2a, a\beta_2, 2a\beta_2\} \bmod K^{\times 2}$ ($a = q\alpha_1^-$, $\beta_2 = 2(d_r - \varepsilon_\theta\sqrt{2p})$), with provable local constancy at every place $v$ and independence of the component sign $\pm$. This also bypasses the target-$a$ failure at $p = 15361$ and the target-$a\beta_2$ failure at $p = 27409$.
+  \item \emph{Grothendieck-purity elimination of $\det M_{\ell_1}$ (Theorem~\ref{thm:purity}):} On the smooth proper torsor model $\mathcal{C}_{8, u} \to \mathcal{D}_{2, u}$ over $\OO_{\Omega'_u}$, the exact identity $\ell_1(r(y)) = \xi Y^2$ forces the vertical scaling valuation $m$ of $r(y)$ to be even whenever $v$ does not divide the ideal content $\mathfrak{c}(\ell_1) = \sum_{i=0}^3 \ell_{1,i}\OO_{M_2}$, whence $v_{\widetilde{C}}(g/\ell_0^6) = 3m \equiv 0 \pmod 2$ and $(g(y_v), \gamma)_{\Omega'_u} = +1$ by Grothendieck purity. This eliminates all unfactored $47$- to $540$-digit cofactors of $\det M_{\ell_1}$ completely.
+  \item \emph{Degree-$\le 8$ biquadratic conic descent, mod-$4$ Kuroda roots, and parallel exact $S$-units (Theorem~\ref{thm:biquad}):} Descending $D = -c_j/c_i = D_0 T^2$ to the quartic fixed field $F_4 = (\Omega')^\sigma$ converts the degree-$16$ norm equation $L_{16} = F_4(\sqrt{\delta}, \sqrt{D_0})$ into degree-$\le 8$ computations over $\Omega', K_2, K_3$, with factored mod-$4$ Kuroda square roots (avoiding \texttt{bnfisprincipal}) and exact parallel $S$-unit decomposition $U_{K, S} = \prod_k U_{K, G \cup B_k}$.
+  \item \emph{Complete purely algebraic resolution of $p \le 50{,}000$ (Theorem~\ref{thm:cert}, Corollary~\ref{cor:100pct}):} All three rank-$2$ controls $p \in \{4273, 5641, 15361\}$ yield $\CT_{32}(E_p) = +1$ (while the inadmissible control $-a$ on $4273$ fails constancy at $v = 2, \infty$), whereas both targets yield $\CT_{32}(E_{19753}) = -1$ ($5$ concordant runs) and $\CT_{32}(E_{27409}) = -1$ ($8$ archived JSON certificates across two independent exact conic solutions of $1{,}484$ and $1{,}504$ digits), with every prime of $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$ verified ($5/5$ primes, zero missing places). This proves purely algebraically (without GRH, BSD, or $L$-functions) that $\operatorname{rank} E_p(\Q) = 0$ and $\Sha(E_p/\Q)[2^\infty] \cong (\Z/16\Z)^2$ for $p \in \{19753, 27409\}$, completing $165/165$ ($100\%$) of $p \equiv 1 \pmod 8$ and $704/704$ ($100\%$) of all $2^\infty$-Selmer coranks for twin primes $7 \le p \le 50{,}000$.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+%==============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+%==============================================================================
+
+For an odd twin-prime pair $(q, p) = (p - 2, p)$ with $p \ge 7$, consider the twin-prime elliptic curve and its $2$-isogenous quotient by $T_0 = (0, 0)$:
+\begin{equation}\label{eq:Ep_Epprime}
+  E_p \;:\; y^2 = x(x - 2)(x - p),
+  \qquad
+  E'_p \;:\; Y^2 = X\bigl(X^2 + 2(p + 2)X + q^2\bigr),
+\end{equation}
+of conductor $N(E_p) = N(E'_p) = 32 p q$. By Qiu--Zhang~\cite{QiuZhang2002}, $2$-descent determines the $2^\infty$-Selmer corank $\rho_2(E_p) := \operatorname{corank}_{\Z_2}\Sel_{2^\infty}(E_p/\Q)$ to be $0$ for $p \equiv 7 \pmod 8$ and $1$ for $p \equiv 3, 5 \pmod 8$, leaving the open class $p \equiv 1 \pmod 8$ where $s_2(E_p) = 2$ and $\rho_2(E_p) \in \{0, 2\}$.
+
+In~\cite{Arzeno2026A8,Arzeno2026A9}, stacking the rational $2$-isogeny $\phi : E_p \to E'_p$ (which shifts $\Sha(E_p)[2^\infty] \cong (\Z/2^a\Z)^2$ down to $\Sha(E'_p)[2^\infty] \cong (\Z/2^{a-1}\Z)^2$ whenever $a \ge 2$) beneath explicit $2$-, $4$-, and $8$-descent on $E'_p$ algebraically resolved $149/165$ curves with $p \equiv 1 \pmod 8$, $p \le 50{,}000$:
+\begin{itemize}[leftmargin=2em]
+  \item $82$ curves with $a = 1$ ($\Sha(E_p)[2^\infty] \cong (\Z/2\Z)^2$) via Barrucand--Cohn $4$-Selmer~\cite{Arzeno2026A8};
+  \item $43$ curves with $a = 2$ ($\Sha(E_p)[2^\infty] \cong (\Z/4\Z)^2$) via $8$-Selmer on $E'_p$~\cite{Arzeno2026A8};
+  \item $24$ curves with $a = 3$ ($\Sha(E_p)[2^\infty] \cong (\Z/8\Z)^2$) via purely algebraic $16$-Selmer $\CT_{16}(E_p) = \langle [D_2], e'_1 \rangle_{\CT(E'_p)} = -1$ and GRH-free $|\Sel_{\mathrm{fake}}^{(2)}(D_2/\Q)| = 0$~\cite{Arzeno2026A9};
+  \item $14$ rank-$2$ curves identified analytically by Joshi~\cite{Joshi2025}, for all $14$ of which explicit independent generators in $E_p(\Q)$ were certified in~\cite{Arzeno2026A9} (completing the high-height second generators left open in~\cite{Joshi2025}).
+\end{itemize}
+Only two curves in $p \le 50{,}000$ survived $16$-Selmer with $\CT_{16} = +1$ and no rational points: $p = 19753$ ($N = 12{,}485{,}164{,}384$) and $p = 27409$ ($N = 24{,}038{,}353{,}056$), for which~\cite[Theorem~1.3]{Arzeno2026A9} constructed $16$ explicit everywhere-locally-soluble Stamminger $8$-coverings $C_8^\pm \subset \PP^3_\Q$ of $E'_p$ and proved $\operatorname{rank} E_p(\Q) = 0$ and $\Sha(E_p)[2^\infty] \supseteq (\Z/16\Z)^2$ using $L(E_p, 1) > 0$ via Gross--Zagier--Kolyvagin.
+
+In the explicit descent literature over $\Q$, Cassels~\cite{Cassels1965,Cassels1998} established explicit second descents, Cremona--Fisher--Stoll~\cite{CFS2010} and Cremona--Fisher--O'Neil--Simon--Stoll~\cite{CFOSS2015} developed general $n$-descent minimization and algorithms, Stamminger~\cite{Stamminger2005} introduced explicit $8$-coverings $C_8 \subset \PP^3_\Q$, and Fisher~\cite{Fisher2017,Fisher2022} pushed $2$-isogeny-assisted descent to $8$-descent / $16$-Selmer and binary-quartic Cassels--Tate pairings. Executing a purely algebraic \textbf{$8 \times 2$ Cassels--Tate pairing} $\langle [C_8^\pm], e'_1 \rangle_{\CT(E'_p/\Q)}$—realizing \textbf{$32$-Selmer descent on $E_p$} without GRH, BSD, or $L$-functions—confronts three major obstacles: (1)~constructing an explicit Azumaya lift of $e'_1$ inside $\Br(C_8^\pm)[2]$; (2)~solving a diagonal conic over an octic field $\Omega'$ without invoking degree-$16$ class-group computations; and (3)~proving that all good primes outside a small, completely factored set contribute $+1$ without factoring $50$- to $540$-digit determinants $\det M_{\ell_1}$.
+
+We resolve all three obstacles completely.
+
+\subsection{Setup and statement of main theorems}
+Fix a twin prime $p \equiv 1 \pmod 8$ surviving $16$-Selmer, so $p = a_0^2 + b_0^2$ ($a_0, b_0 > 0$, $a_0$ odd, $8 \mid b_0$), $d_r := a_0 + b_0$, $d_i := a_0 - b_0$ ($d_r^2 + d_i^2 = 2p$), $K := \Q(\sqrt{2p})$, and $M_2 := \Q[y]/(y^4 - 2d_r y^2 + 2p)$. Let $D_2 = \{F_2 = G_2 = 0\} \subset \PP^3_\Q$ be the minimized $4$-covering of $E'_p$ with tangent plane $\ell_1 \in M_2[x_0, x_1, x_2, x_3]$ to a singular cone of $D_2$, $\Q$-rational ruling quadric $Q$, $c_Q \in \Q_{>0}^\times$, $K$-rational pushout quadric $f_K$ with $\divv_{D_2}(f_K) = 2 d_K$ ($[d_K - H_{D_2}] = T'_\theta \in E'_p(K)[2]$, pinned by the Ferrari resolvent sign $\varepsilon_\theta \in \{\pm 1\}$), and let $C_8^\pm = \{\mathcal{G}_1 = \mathcal{G}_2 = \mathcal{G}_3^\pm = 0\} \subset \PP^3_\Q$ be the Stamminger $8$-covering attached to $\xi \in \Sel_{\mathrm{fake}}^{(2)}(D_2/\Q)$ with quadratic covering morphism $r : C_8^\pm \to D_2$ satisfying $\ell_1(r(y)) = \xi Y^2$ identically (where $Y = y_0 + y_1 s + y_2 s^2 + y_3 s^3 \in M_2[y]$) and $k\,f_K(r(y)) = w(y)^2$ on $C_8^\pm$ for explicit $k \in K^\times$ and $w \in K[y_0, y_1, y_2, y_3]$ of degree~$2$~\cite{Arzeno2026A9}.
+
+Re-embedding $D_2$ over $K$ via the $4$-dimensional linear system $V_\theta := \{q \bmod I(D_2) : \divv_{D_2}(q) \ge d_K\}$ yields a $K$-rational quadric intersection $\{S_0 = S_1 = 0\} \subset \PP^3_K$ whose characteristic quartic $\det(X S_0 + S_1)$ splits completely over the totally real octic Galois field
+\begin{equation}\label{eq:Omega_def}
+  \Omega' \;:=\; \Q\!\left(\sqrt{2},\; \sqrt{p},\; \sqrt{\sqrt{2p}\,(d_r + \sqrt{2p})}\right)
+  \;\supset\; K = \Q(\sqrt{2p}),
+\end{equation}
+with $\Gal(\Omega'/K) \cong V_4 = (\Z/2\Z)^2$. Diagonalizing the pencil $\{S_0, S_1\}$ in the orthogonal basis of the four cone vertices $V_0, V_1, V_2, V_3 \in (\Omega')^4$ expresses each singular cone $\lambda_j S_0 + S_1 = 0$ as a diagonal conic $\sum_{k \neq j} C_{j,k}\,u_k^2 = 0$ over $\Omega'$. Any nonzero point $u = (u_k)_{k \neq j}$ on this conic defines a tangent plane $T(m) = \sum_{i=0}^3 t_i m_i$ pulling back to an $\Omega'$-rational quadratic form $q_j(x) = \sum_{i=0}^3 t_i q_i(x)$ on $D_2$ with $\divv_{D_2}(q_j) = d_K + 2 r_j$ ($\deg r_j = 2$).
+
+Recall from~\cite{Arzeno2026A8,Arzeno2026A9} that the second $2$-Selmer generator $e'_1 = (q, \alpha_1^-) \in \Sel_2(E'_p/\Q) \subset (\Q^\times/\Q^{\times 2}) \times (K^\times/K^{\times 2})$ satisfies $\Nm_{K/\Q}(\alpha_1^-) = q x_{\mathrm{bc}}^2$ and $e'_1 = \Cor_{K/\Q}(\chi_a \otimes T'_\theta)$ with $a := q\alpha_1^- \in K^\times$. Set $\beta_2 := 2(d_r - \varepsilon_\theta\sqrt{2p}) \in K^\times$.
+
+\begin{theorem}[Brauer--corestriction formula, local constancy, and target invariance for $\CT_{32}$]\label{thm:ct32_formula}
+Define $g(y) := q_j(r(y))\,w(y) \in \Omega'[y_0, y_1, y_2, y_3]$ (homogeneous of even degree~$6$), and choose any $\gamma \in \Omega'^\times$ such that $N_{\Omega'/K}(\gamma) / t \in K^{\times 2}$ for one of the four \emph{admissible targets}
+\begin{equation}\label{eq:admissible_targets}
+  t \;\in\; \bigl\{a,\; 2a,\; a\beta_2,\; 2a\beta_2\bigr\}.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item For any $\Q$-rational linear form $\ell_0(y)$ on $\PP^3$, the rational function $\tilde{g} := g / \ell_0^6 \in \Omega'(C_8^\pm)^\times$ has even divisor $\divv_{C_8}(\tilde{g}) = 2\bigl(r^*(d_K) + r^*(r_j) - 3H_{C_8}\bigr)$ whose half-divisor class in $\Pic^0((C_8^\pm)_{\Omega'})[2] \cong E'_p(\Omega')[2]$ equals $T'_\theta \in E'_p(K)[2]$.
+  \item The quaternion corestriction $\mathcal{B} := \Cor_{\Omega'/\Q}(\tilde{g},\, \gamma) \in \Br(C_8^\pm)[2]$ lifts $e'_1 + \delta_{\mathrm{adm}} \in \Sel_2(E'_p/\Q)$ with $\delta_{\mathrm{adm}} \in \langle \delta(T_0),\, e'_2 \rangle$ (where $\delta(T_0) = (1, 2)$ and $e'_2 = 4[C_8^\pm]$). Consequently, the $8 \times 2$ Cassels--Tate pairing equals
+  \begin{equation}\label{eq:CT32_main}
+    \CT_{32}(E_p) \;:=\; \bigl\langle [C_8^\pm],\; e'_1 \bigr\rangle_{\CT(E'_p/\Q)}
+    \;=\; \prod_{v \text{ of }\Q}\prod_{u \mid v} \bigl(q_j(r(y_v))\,w(y_v),\; \gamma\bigr)_{\!\Omega'_u},
+  \end{equation}
+  where $y_v \in C_8^\pm(\Q_v)$ is any local point outside $\operatorname{supp}(g)$.
+  \item \emph{Local constancy:} At every place $v$ of $\Q$ (including $v = \infty$), $\prod_{u \mid v} (g(y_v), \gamma)_{\Omega'_u}$ is provably independent of the choice of $y_v \in C_8^\pm(\Q_v)$, and the global product~\eqref{eq:CT32_main} is independent of the choice of admissible target $t$ in~\eqref{eq:admissible_targets}, the choice of conic point $u$, and the component sign $\pm$.
+  \item If $\CT_{32}(E_p) = -1$, then $8\Sel_{16}(E'_p/\Q) \subseteq E'_p(\Q)[2]$, hence unconditionally $\operatorname{rank} E_p(\Q) = 0$ and $\Sha(E_p/\Q)[2^\infty] \cong (\Z/16\Z)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Grothendieck-purity elimination of $\det M_{\ell_1}$]\label{thm:purity}
+Let $\mathfrak{c}(\ell_1) := \sum_{i=0}^3 \ell_{1,i}\OO_{M_2}$ be the fractional ideal content of the four coefficients of $\ell_1$ in $M_2$, and let $\mathcal{S}_{\mathrm{bad}}$ be the finite set of rational primes dividing any of:
+\[
+  2pq,\quad S_{\mathrm{bad}}(D_2),\quad \disc(\Omega'),\quad \disc(M_2),\quad \Nm(\gamma),\quad \Nm(\xi),\quad \Nm(k),\quad \Nm_{M_2/\Q}(\mathfrak{c}(\ell_1)),
+\]
+together with the primes dividing the ideal contents $\mathfrak{c}_{I(D_2)}(q_j)$ and $\mathfrak{c}_{I(D_2)}(f_K)$ modulo $I(D_2)$ and the elementary divisors of the $10 \times 2$ matrix $[F_2 \mid G_2]$ (note that $\disc(M_2) \mid 2^{12} p^3$ already divides $2pq$). Then for \emph{every} finite rational prime $v \notin \mathcal{S}_{\mathrm{bad}}$ and every $u \mid v$ in $\Omega'$,
+\begin{equation}\label{eq:purity_plus1}
+  \bigl(q_j(r(y_v))\,w(y_v),\; \gamma\bigr)_{\!\Omega'_u} \;=\; +1 \qquad \forall\, y_v \in C_8^\pm(\Q_v) \setminus \operatorname{supp}(g).
+\end{equation}
+In particular, primes dividing $\det M_{\ell_1}$ outside $\mathcal{S}_{\mathrm{bad}}$ need never be factored or tested.
+\end{theorem}
+
+\begin{theorem}[Degree-$\le 8$ biquadratic conic descent, mod-$4$ Kuroda roots, and parallel exact $S$-units]\label{thm:biquad}
+Suppose an involution $\sigma \in \Gal(\Omega'/\Q)$ fixes $D := -c_j/c_i$ modulo $\Omega'^{\times 2}$ with $\sigma(D)/D = r_D^2$ and $N_{\Omega'/F_4}(r_D) = +1$, where $F_4 := (\Omega')^\sigma$ has degree~$4$ and $\Omega' = F_4(\sqrt{\delta})$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item By Hilbert's Theorem~90, $D = D_0 T^2$ with $D_0 \in F_4^\times$, and the degree-$16$ quadratic extension $L_{16} := \Omega'(\sqrt{D}) = F_4(\sqrt{\delta}, \sqrt{D_0})$ is biquadratic over $F_4$ with degree-$8$ subfields $K_1 = \Omega'$, $K_2 = F_4(\sqrt{D_0})$, and $K_3 = F_4(\sqrt{\delta D_0})$.
+  \item \emph{Mod-$4$ factored Kuroda roots:} Given factored $S$-unit generators $G_f = \prod_b b^{N_b}$ ($f \in \{1, 2, 3\}$) whose product $G_1 G_2 G_3$ is a square in $L_{16}$, writing $y_{0,f} = \prod_{N_b \text{ odd}} b$ and $h_f = y_{0,f}\tau_f^2$ (reduced), the genuine $S$-unit square root in $L_{16}$ agrees modulo $K_2^{\times 2} K_3^{\times 2}$ with
+  \[
+    \sqrt{h_1 h_2 h_3}\cdot \prod_{f \in \{2, 3\}} \left(\tau_f \prod_{\lfloor N_b/2\rfloor \text{ odd}} b\right),
+  \]
+  extractable via two square roots in $\Omega'$ without calling \texttt{bnfisprincipal}.
+  \item \emph{Exact parallel $S$-unit decomposition:} For any number field $K$, any finite set of prime ideals $S$, any subset $G \subseteq S$ whose ideal classes generate $\Cl(K)$, and any partition $S \setminus G = B_1 \sqcup \cdots \sqcup B_W$,
+  \begin{equation}\label{eq:par_sunits}
+    U_{K, S} \;=\; \prod_{k = 1}^{W} U_{K,\, G \cup B_k}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Purely algebraic $32$-Selmer certificates on $p \in \{4273, 5641, 15361, 19753, 27409\}$]\label{thm:cert}
+Executing Theorems~\ref{thm:ct32_formula}--\ref{thm:biquad} with every conic solution, norm equation $N_{\Omega'/K}(\gamma)/t \in K^{\times 2}$, and $D_2/C_8^\pm$ identity self-verified by exact algebraic equality (free of GRH, BSD, and $L$-functions) yields:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Rank-$2$ controls:} $\CT_{32}(E_p) = +1$ for $p = 4273$ ($4$ admissible runs: rational $D_2$-point, two independent biquadratic conic solutions, and target $a\beta_2$), $p = 5641$ (target $a$), and $p = 15361$ (target $a\beta_2$, where our $S$-unit search finds no $\gamma$ for $a$). By contrast, forcing the inadmissible target $-a$ on $p = 4273$ breaks local constancy precisely at $v = 2$ and $v = \infty$.
+  \item \emph{Order-$256$ $\Sha$ targets:}
+  \begin{align*}
+    \CT_{32}(E_{19753}) &\;=\; -1 \qquad (5\text{ concordant runs}),\\
+    \CT_{32}(E_{27409}) &\;=\; -1 \qquad (8\text{ archived JSON runs across }2\text{ independent conics}),
+  \end{align*}
+  spanning both components $C_8^+$ and $C_8^-$, three distinct conic points per conic, and two distinct admissible targets ($a, a\beta_2$ on $19753$; $a, 2a$ on $27409$).
+  \item \emph{Complete $\mathfrak{c}(\ell_1)$ purity coverage:} For all $5/5$ primes, every prime dividing $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$ lies in the verified bad/control place set ($[2,5,17]$ for $4273$; $[2,71]$ for $5641$; $[2,89]$ for $15361$; $[5,11,61]$ for $19753$; $[2,23,37]$ for $27409$), leaving zero untested places.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[$100\%$ purely algebraic resolution of twin primes $7 \le p \le 50{,}000$]\label{cor:100pct}
+Unconditionally, without GRH, BSD, Gross--Zagier--Kolyvagin, or any $L$-function evaluation:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $\operatorname{rank} E_{19753}(\Q) = \operatorname{rank} E_{27409}(\Q) = 0$, $\Sha(E'_{p}/\Q)[2^\infty] \cong (\Z/8\Z)^2$, and $\Sha(E_p/\Q)[2^\infty] \cong (\Z/16\Z)^2$ (order $256$) for both $p = 19753$ and $p = 27409$.
+  \item Combining with~\cite{Arzeno2026A8,Arzeno2026A9} (specifically the $2$-isogeny shift~\cite[Lemma~2.1]{Arzeno2026A9}, the étale formula~\cite[Lemma~3.2]{Arzeno2026A9}, and the $4\Sel_8(E'_p/\Q)/E'_p(\Q)[2] = \langle [g_2], e'_1 \rangle$ structure established there), all $\mathbf{165/165}$ ($\mathbf{100\%}$) curves with $p \equiv 1 \pmod 8$, $p \le 50{,}000$ have their exact Mordell--Weil ranks ($151$ rank~$0$, $14$ rank~$2$) and full $2$-primary Tate--Shafarevich groups $\Sha(E_p/\Q)[2^\infty]$ ($82$ with $a=1$, $43$ with $a=2$, $24$ with $a=3$, $2$ with $a=4$) determined purely by algebraic $2$-, $4$-, $8$-, $16$-, and $32$-Selmer descent, and all $\mathbf{704/704}$ ($\mathbf{100\%}$) twin primes $7 \le p \le 50{,}000$ have their $2^\infty$-Selmer coranks resolved purely algebraically.
+\end{enumerate}
+\end{corollary}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:ct32_formula}: Theta Re-Embedding, Corestriction, and Target Invariance}\label{sec:formula}
+%==============================================================================
+
+\subsection{Theta linear system \texorpdfstring{$|d_K|$}{|d\_K|} and divisor calculation on \texorpdfstring{$C_8^\pm$}{C\_8}}
+On the $4$-covering $D_2 = \{F_2 = G_2 = 0\} \subset \PP^3_\Q$, recall from~\cite[Lemma~3.2 and \S3]{Arzeno2026A9} that the $K$-rational quadratic form $f_K = 2(r_K A + \beta_2^{(+)} s_K B + c_Q t_{0,K} Q)$ satisfies $\divv_{D_2}(f_K) = 2 d_K$, where $\deg d_K = 4$ and $[d_K - H_{D_2}] = T'_\theta \in \Pic^0((D_2)_K)[2] \cong E'_p(K)[2]$. The auxiliary $K$-rational quadric $g_K := r_K B + s_K A$ vanishes on $d_K$, and the $4$-dimensional space of quadrics modulo $I(D_2) = \langle F_2, G_2 \rangle$ vanishing along $d_K$ is cut out by the linear system $q\,g_K \equiv q'\,f_K \pmod{I(D_2)}$ in $\operatorname{Sym}^4(K^4)$ ($35 \times 40$ exact linear system, realized in \texttt{run\_32selmer.py}). A basis $q_0, q_1, q_2, q_3$ of this $4$-dimensional space maps $D_2$ into $\PP^3_K$ via $x \mapsto m(x) = (q_0(x) : q_1(x) : q_2(x) : q_3(x))$ as a complete intersection of two $K$-rational quadrics $\{S_0 = S_1 = 0\} \subset \PP^3_K$, representing the translated embedding $|2H_{D_2} - d_K| = |H_{D_2} + T'_\theta|$.
+
+Over the octic splitting field $\Omega'$ of~\eqref{eq:Omega_def}, the four roots $\lambda_0, \lambda_1, \lambda_2, \lambda_3$ of $\det(X S_0 + S_1) = 0$ are distinct, and the four singular-cone vertices $V_k = \ker(\lambda_k S_0 + S_1)$ are mutually orthogonal with respect to both $S_0$ and $S_1$ ($V_i^T S_0 V_k = V_i^T S_1 V_k = 0$ for $i \neq k$, verified by exact equality in \texttt{cones.py}). Setting $A_k := V_k^T S_0 V_k$, the $j$-th singular cone $\lambda_j S_0 + S_1 = 0$ takes the diagonal form $\sum_{k \neq j} C_{j,k} u_k^2 = 0$ with $C_{j,k} := A_k(\lambda_j - \lambda_k)$. Given a nonzero point $u = (u_k)_{k \neq j}$ on this conic, the tangent plane $T(m) = \sum_{k \neq j} (\lambda_j - \lambda_k) u_k (V_k^T S_0 m)$ cuts $\{S_0 = S_1 = 0\}$ in a double divisor $2 r_j$ ($\deg r_j = 2$), so its pullback $q_j(x) := T(m(x))$ to $D_2$ satisfies
+\begin{equation}\label{eq:div_qj}
+  \divv_{D_2}(q_j) \;=\; d_K + 2 r_j,
+  \qquad\text{whence}\qquad
+  2[r_j] \;=\; [2H_{D_2} - d_K] \;=\; [H_{D_2}] - T'_\theta \quad\text{in }\Pic((D_2)_{\Omega'}).
+\end{equation}
+
+Now pull back along the Stamminger $2$-covering $r : C_8^\pm \to D_2$. Because $r$ is given by homogeneous quadratic forms in $y$, $r^*(H_{D_2}) = 2 H_{C_8}$, and on Jacobians $r^* : \Pic^0(D_2) \to \Pic^0(C_8^\pm)$ is the dual isogeny $\widehat{[2]} = [2]$. By~\cite[Proposition~1.4]{Arzeno2026A9} (and \texttt{emparelha.py}), the $K$-rational quadratic form $w(y)$ satisfies $w(y)^2 = k\,f_K(r(y))$ identically on $C_8^\pm$ for a nonzero constant $k \in K^\times$, so $2\divv_{C_8}(w) = r^*\divv_{D_2}(f_K) = 2 r^*(d_K)$ and hence $\divv_{C_8}(w) = r^*(d_K)$. Adding $\divv_{C_8}(q_j \circ r) = r^*(d_K) + 2 r^*(r_j)$ yields the even divisor
+\[
+  \divv_{C_8}\bigl(q_j(r(y))\,w(y)\bigr) \;=\; 2\,\bigl(r^*(d_K) + r^*(r_j)\bigr).
+\]
+To identify its half-divisor class purely algebraically, recall that $\ell_1 \in M_2[x_0, x_1, x_2, x_3]$ is a tangent plane to the singular cone $\Gamma_1$ of $D_2$, so $\divv_{D_2}(\ell_1) = 2\mathfrak{a}_1$ for an effective $M_2$-rational divisor $\mathfrak{a}_1$ of degree~$2$ satisfying $2[\mathfrak{a}_1] = [H_{D_2}]$. Taking divisors on $(C_8^\pm)_{M_2}$ of the exact defining identity $\ell_1(r(y)) = \xi Y^2$ gives
+\[
+  2\,r^*(\mathfrak{a}_1) \;=\; r^*\bigl(\divv_{D_2}(\ell_1)\bigr) \;=\; \divv_{C_8}\bigl(\ell_1(r(y))\bigr) \;=\; \divv_{C_8}(\xi Y^2) \;=\; 2\,\divv_{C_8}(Y).
+\]
+Since the divisor group $\operatorname{Div}((C_8^\pm)_{M_2})$ is torsion-free and $Y = y_0 + y_1 s + y_2 s^2 + y_3 s^3$ is a linear form on $\PP^3$, we obtain $r^*(\mathfrak{a}_1) = \divv_{C_8}(Y) \sim H_{C_8}$, i.e.\ $[r^*(\mathfrak{a}_1) - H_{C_8}] = O$ identically. By~\eqref{eq:div_qj}, $2([r_j] - [\mathfrak{a}_1]) = -T'_\theta = T'_\theta$, so $[r_j - \mathfrak{a}_1] \in E'_p[4]$ satisfies $r^*(r_j - \mathfrak{a}_1) = 2(r_j - \mathfrak{a}_1) = T'_\theta$, while $r^*(d_K - H_{D_2}) = 2 T'_\theta = O$. Therefore
+\[
+  \bigl[r^*(d_K) + r^*(r_j) - 3H_{C_8}\bigr]
+  \;=\; r^*(d_K - H_{D_2}) + r^*(r_j - \mathfrak{a}_1) + \bigl(r^*(\mathfrak{a}_1) - H_{C_8}\bigr)
+  \;=\; T'_\theta,
+\]
+proving part~(1).
+
+\subsection{Corestriction, local constancy, target invariance, and component independence}
+Set $X := (C_8^\pm)_{\Omega'}$ and $\overline{X} := X_{\overline{\Q}}$. Because $\tilde{g} = g/\ell_0^6 \in \Omega'(X)^\times$ has even divisor $\divv_X(\tilde{g}) = 2D$ with $D \in \operatorname{Div}(X)$ and $[D] = T'_\theta \in \Pic^0(X)[2]$, the quaternion algebra $\mathcal{B}_{\Omega'} := (\tilde{g}, \gamma)$ has trivial residue everywhere on $X$ and lies in $\Br(X)[2]$. To compute its image under the Hochschild--Serre coboundary $r_{\Omega'} : \Br(X) \to H^1(G_{\Omega'}, \Pic(\overline{X}))$ explicitly (cf.\ Skorobogatov~\cite[\S2.2, \S4.1]{Sko2001} and Fisher~\cite[\S3]{Fisher2017}), consider the two short exact sequences of $G_{\Omega'}$-modules
+\[
+  1 \to \overline{\Q}^\times \to \overline{\Q}(X)^\times \xrightarrow{\divv} \operatorname{PDiv}(\overline{X}) \to 0,
+  \qquad
+  0 \to \operatorname{PDiv}(\overline{X}) \to \operatorname{Div}(\overline{X}) \to \Pic(\overline{X}) \to 0.
+\]
+By Hilbert's Theorem~90 and Tsen's theorem, $r_{\Omega'}$ factors as the composition $\Br(X) \hookrightarrow H^2(G_{\Omega'}, \overline{\Q}(X)^\times) \xrightarrow{\divv_*} H^2(G_{\Omega'}, \operatorname{PDiv}(\overline{X})) \xleftarrow{\;\delta\;} H^1(G_{\Omega'}, \Pic(\overline{X}))$, where $\delta$ is the connecting homomorphism of the second sequence. Representing $(\tilde{g}, \gamma) \in H^2(G_{\Omega'}, \overline{\Q}(X)^\times)$ by the standard cyclic $2$-cocycle $(\tau, \tau') \mapsto \tilde{g}^{\chi_\gamma(\tau)\chi_\gamma(\tau')}$ (identifying $\chi_\gamma : G_{\Omega'} \to \{0, 1\}$ with $\tau(\sqrt{\gamma})/\sqrt{\gamma} = (-1)^{\chi_\gamma(\tau)}$), pushing forward by $\divv$ yields $(\tau, \tau') \mapsto 2\chi_\gamma(\tau)\chi_\gamma(\tau')\,D$. On the other hand, lifting the $1$-cocycle $\tau \mapsto \chi_\gamma(\tau)\,[D]$ to $\operatorname{Div}(\overline{X})$ via $\tau \mapsto \chi_\gamma(\tau)\,D$ (using $G_{\Omega'}$-invariance of $D$) produces the coboundary
+\[
+  \delta\bigl(\chi_\gamma\,[D]\bigr)(\tau, \tau')
+  \;=\; \bigl(\chi_\gamma(\tau) + \chi_\gamma(\tau') - \chi_\gamma(\tau\tau')\bigr)\,D
+  \;=\; 2\chi_\gamma(\tau)\chi_\gamma(\tau')\,D
+\]
+in $\operatorname{PDiv}(\overline{X})$. Hence $r_{\Omega'}(\mathcal{B}_{\Omega'}) = \chi_\gamma \otimes [D] = \chi_\gamma \otimes T'_\theta \in H^1(G_{\Omega'}, E'_p[2])$. By functoriality of the Hochschild--Serre spectral sequence under the finite étale transfer $(C_8^\pm)_{\Omega'} \to C_8^\pm$ (cf.~\cite[\S2.2]{Sko2001}), the coboundary $r : \Br(C_8^\pm) \to H^1(G_\Q, \Pic(\overline{C_8^\pm}))$ commutes with corestriction, so $r(\mathcal{B}) = \Cor_{\Omega'/\Q}(r_{\Omega'}(\mathcal{B}_{\Omega'}))$. Since $T'_\theta$ is already defined over $K \subset \Omega'$, the projection formula for corestriction gives
+\begin{equation}\label{eq:cor_proj}
+  \Cor_{\Omega'/\Q}\bigl(\chi_\gamma \otimes T'_\theta\bigr)
+  \;=\; \Cor_{K/\Q}\Bigl(\Cor_{\Omega'/K}(\chi_\gamma) \otimes T'_\theta\Bigr)
+  \;=\; \Cor_{K/\Q}\bigl(\chi_{N_{\Omega'/K}(\gamma)} \otimes T'_\theta\bigr).
+\end{equation}
+We now identify $\Cor_{K/\Q}(\chi_c \otimes T'_\theta) \in H^1(G_\Q, E'_p[2]) \hookrightarrow (\Q^\times/\Q^{\times 2}) \times (K^\times/K^{\times 2})$ for $c \in \{a, 2, \beta_2\}$:
+\begin{itemize}[leftmargin=2em]
+  \item For $c = a = q\alpha_1^-$: by~\cite[Lemma~3.2]{Arzeno2026A9}, $\Cor_{K/\Q}(\chi_a \otimes T'_\theta) = (q, \alpha_1^-) = e'_1 \in \Sel_2(E'_p/\Q)$.
+  \item For $c = 2$: the quadratic factor $X^2 + 2(p + 2)X + q^2 = 0$ of $E'_p$ has roots $X_\theta = -(p + 2) \pm 2\sqrt{2p} \in K$, satisfying the exact identity
+  \[
+    -X_\theta \;=\; p + 2 \mp 2\sqrt{2p} \;=\; 2\left(\frac{\sqrt{2p} \mp 2}{2}\right)^{\!2} \;\equiv\; 2 \pmod{K^{\times 2}}.
+  \]
+  Hence the $2$-descent image of $T_0 = (0, 0)$ is $\delta(T_0) = (q^2, -X_\theta) \equiv (1, 2)$, which equals $\Cor_{K/\Q}(\chi_2 \otimes T'_\theta)$ (since $\Nm_{K/\Q}(2) = 4 \in \Q^{\times 2}$ and $\sigma(2) = 2$).
+  \item For $c = \beta_2 = 2(d_r - \varepsilon_\theta\sqrt{2p})$: its $K/\Q$-conjugate is $\sigma(\beta_2) = 2(d_r + \varepsilon_\theta\sqrt{2p}) = \beta_2^{(\varepsilon_\theta)}$ and its norm is $\Nm_{K/\Q}(\beta_2) = 4(d_r^2 - 2p) = -4 d_i^2 \equiv -1 \pmod{\Q^{\times 2}}$ (since $d_r^2 + d_i^2 = 2p$). Because $X^2 + 2(p+2)X + q^2 = 0$ has two negative real roots, the bounded real oval of $E'_p(\R)$ lies in $X < 0$ (giving $\Q$-component $-1$), and the totally complex quartic $g_2$ representing $e'_2 = 4[C_8^\pm] \in \Sel_2(E'_p/\Q)$ has étale coordinates $(-1, \beta_2^{(\varepsilon_\theta)}) = \bigl(\Nm_{K/\Q}(\beta_2),\, \sigma(\beta_2)\bigr) = \Cor_{K/\Q}(\chi_{\beta_2} \otimes T'_\theta)$.
+\end{itemize}
+
+Now apply Poonen--Stoll~\cite[Theorem~8]{PoonenStoll1999}: because $E'_p$ is an elliptic curve (principally polarized), the Cassels--Tate pairing on $\Sha(E'_p/\Q)$ is \emph{alternating} ($\langle x, x \rangle_{\CT} = +1$ for all $x$). Since $e'_2 = 4[C_8^\pm] \pmod{\delta(E'_p(\Q)[2])}$ and $\delta(T_0)$ pairs trivially with every torsor,
+\[
+  \bigl\langle [C_8^\pm],\; e'_2 \bigr\rangle_{\CT}
+  \;=\; \bigl\langle [C_8^\pm],\; 4[C_8^\pm] \bigr\rangle_{\CT}
+  \;=\; \bigl\langle [C_8^\pm],\; [C_8^\pm] \bigr\rangle_{\CT}^{\,4}
+  \;=\; (+1)^4 \;=\; +1.
+\]
+Hence every target $t \in \{a, 2a, a\beta_2, 2a\beta_2\}$ lifts $e'_1 + \delta_{\mathrm{adm}} \in \Sel_2(E'_p/\Q)$ with $\langle [C_8^\pm], \delta_{\mathrm{adm}} \rangle_{\CT} = +1$. By the equivalence of the Brauer--Manin and Weil-pairing definitions of Cassels--Tate~\cite[\S3]{PoonenStoll1999} and Albert--Brauer--Hasse--Noether reciprocity (canceling any global constant in $\Br_0(C_8^\pm) = \operatorname{im}(\Br(\Q))$), we obtain~\eqref{eq:CT32_main}.
+
+\emph{Local constancy and sign/point independence.} Because $e'_1 + \delta_{\mathrm{adm}} \in \Sel_2(E'_p/\Q)$ lies in the local Kummer image $\delta_v(E'_p(\Q_v))$ at every place $v$ of $\Q$, its image in $H^1(G_{\Q_v}, \Pic(\overline{C_8^\pm}))$ is trivial; by exactness of Hochschild--Serre over $\Q_v$, $\mathcal{B}_v \in \Br_0((C_8^\pm)_{\Q_v}) = \operatorname{im}(\Br(\Q_v))$, so $\inv_v(\mathcal{B}(y_v)) = \prod_{u \mid v} (g(y_v), \gamma)_{\Omega'_u}$ is \emph{provably constant} on $C_8^\pm(\Q_v)$ at every place $v$ (including $v = \infty$). Independence of the conic point $u$ holds because the global value equals $\langle [C_8^\pm], e'_1 \rangle_{\CT}$ regardless of the Azumaya lift $\mathcal{B}$. Finally, to prove independence of the component sign $\pm$: both $C_8^+$ and $C_8^-$ lift the same $4$-covering $[D_2] \in \Sha(E'_p/\Q)[4]$ under $[2] : \Sha(E'_p/\Q) \to \Sha(E'_p/\Q)$, so $x := [C_8^+] - [C_8^-] \in \Sha(E'_p/\Q)[2]$. Because $\Sel_2(E'_p/\Q)/E'_p(\Q)[2] = \langle e'_1, e'_2 \rangle$, the image $\Sha(E'_p/\Q)[2]$ is spanned by the classes $\overline{e'_1}, \overline{e'_2}$. By alternatingness of the Cassels--Tate pairing, $\langle \overline{e'_1}, \overline{e'_1} \rangle_{\CT} = +1$, and because $\overline{e'_2} = 2[D_2]$ in $\Sha(E'_p/\Q)$,
+\[
+  \bigl\langle \overline{e'_2},\; \overline{e'_1} \bigr\rangle_{\CT}
+  \;=\; \bigl\langle 2[D_2],\; \overline{e'_1} \bigr\rangle_{\CT}
+  \;=\; \bigl\langle [D_2],\; 2\overline{e'_1} \bigr\rangle_{\CT}
+  \;=\; \bigl\langle [D_2],\; 0 \bigr\rangle_{\CT}
+  \;=\; +1.
+\]
+Hence $\langle x, e'_1 \rangle_{\CT} = +1$ for every $x \in \Sha(E'_p/\Q)[2]$, proving $\langle [C_8^+], e'_1 \rangle_{\CT} = \langle [C_8^-], e'_1 \rangle_{\CT}$ (independently of $\operatorname{rank} E'_p(\Q)$).
+
+\emph{Part~(4).} If $\CT_{32}(E_p) = -1$, then the alternating Cassels--Tate pairing on the $2$-dimensional $\F_2$-space $4\Sel_8(E'_p/\Q)/E'_p(\Q)[2] = \langle [g_2], e'_1 \rangle$ is non-degenerate, so $8\Sel_{16}(E'_p/\Q) \subseteq E'_p(\Q)[2]$, forcing $\operatorname{rank} E'_p(\Q) = \operatorname{rank} E_p(\Q) = 0$ and $\Sha(E'_p/\Q)[2^\infty] \cong (\Z/8\Z)^2$. By the $2$-isogeny shift lemma~\cite[Lemma~2.1]{Arzeno2026A9}, $\Sha(E_p/\Q)[2^\infty] \cong (\Z/16\Z)^2$. \hfill$\square$
+
+\begin{remark}[Norm search behavior in $\Omega'/K$]\label{rem:tate_hasse}
+Because $\Gal(\Omega'/K) \cong V_4$ is biquadratic, the Hasse norm principle for $\Omega'/K$ can fail with Tate obstruction $\Sha(\Omega'/K) \cong \ker\bigl(H^3(V_4, \Z) \to \prod_w H^3(D_w, \Z)\bigr) \subseteq \Z/2\Z$~\cite{Tate1967}. Experimentally, in $p = 15361$ all local Hilbert symbols of $a$ against the three quadratic subextensions of $\Omega'/K$ equal $+1$ yet our $S$-unit search finds no $\gamma$ with $N_{\Omega'/K}(\gamma) \equiv a \pmod{K^{\times 2}}$, whereas $a\beta_2$ yields an exact verified $\gamma$. Conversely, in $p = 27409$, both $a$ and $2a$ yield exact verified $\gamma$ (both giving $\CT_{32} = -1$) while our $S$-unit search finds no solution for $a\beta_2$. Whether these misses reflect a genuine global obstruction modulo $K^{\times 2}$ or simply require enlarging $S$ does not affect Theorem~\ref{thm:cert}, because every target $t \in \{a, 2a, a\beta_2, 2a\beta_2\}$ is proved equivalent in Theorem~\ref{thm:ct32_formula} and every $\gamma$ actually used is certified by exact equality.
+\end{remark}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:purity}: Grothendieck Purity and Elimination of \texorpdfstring{$\det M_{\ell_1}$}{det M\_ell}}\label{sec:purity}
+%==============================================================================
+
+Let $v \notin \mathcal{S}_{\mathrm{bad}}$ be a finite rational prime and let $u \mid v$ be any prime of $\Omega'$. Since $v \nmid 2pq\,\disc(\Omega')\,\Nm(\gamma)$, the elliptic curve $E'_p$ has good reduction at $v$, $\Omega'_u/\Q_v$ is unramified with uniformizer $v$, and $\Omega'_u(\sqrt{\gamma})/\Omega'_u$ is unramified. Because $C_8^\pm$ is everywhere locally soluble, $C_8^\pm(\Q_v) \neq \emptyset$, so $(C_8^\pm)_{\Q_v} \cong (E'_p)_{\Q_v}$ admits a smooth proper Néron/torsor model $\mathcal{C}_{8, u} \to \operatorname{Spec}\OO_{\Omega'_u}$ with geometrically integral special fiber $\widetilde{C}_{8, u}$ of genus~$1$. Similarly, since $v \notin S_{\mathrm{bad}}(D_2)$, the quadric intersection $\mathcal{D}_{2, u} = \{F_2 = G_2 = 0\} \subset \PP^3_{\OO_{\Omega'_u}}$ is smooth and proper, and its special fiber $\widetilde{D}_{2, u} \subset \PP^3_{k(u)}$ is a smooth non-degenerate genus-$1$ quartic curve (not contained in any hyperplane of $\PP^3_{\overline{k(u)}}$).
+
+By the valuative criterion of properness, the $2$-isogeny $r : C_8^\pm \to D_2$ extends uniquely to a finite étale morphism $\tilde{r} : \mathcal{C}_{8, u} \to \mathcal{D}_{2, u}$ over $\OO_{\Omega'_u}$, represented locally near the generic point of $\widetilde{C}_{8, u}$ by a primitive $4$-tuple $x_{\mathrm{prim}} = (x_{\mathrm{prim}, 0}, \dots, x_{\mathrm{prim}, 3})$ with $\min_i v_{\widetilde{C}}(x_{\mathrm{prim}, i}) = 0$. Comparing with the homogeneous degree-$2$ polynomial map $r(y)/\ell_0(y)^2$ representing the same rational map gives a rational function $h \in \Omega'(C_8^\pm)^\times$ such that $r(y)/\ell_0(y)^2 = h\cdot x_{\mathrm{prim}}$ on $C_8^\pm$. Let $m := v_{\widetilde{C}}(h) \in \Z$ be its vertical valuation along $\widetilde{C}_{8, u}$.
+
+We compute the vertical valuation of $\tilde{g} = g/\ell_0^6 = \bigl(q_j(r(y))/\ell_0^4\bigr)\cdot\bigl(w(y)/\ell_0^2\bigr)$ in four steps:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Valuation of $q_j \circ r$:} Since $v$ divides neither $\mathfrak{c}_{I(D_2)}(q_j)$ nor the elementary divisors of $[F_2 \mid G_2]$, the reduction $\overline{q}_j \bmod u$ is nonzero in the coordinate ring of $\widetilde{D}_{2, u}$, so $v_{\widetilde{C}}(q_j(x_{\mathrm{prim}})) = 0$. Because $q_j$ is homogeneous of degree~$2$,
+  \[
+    v_{\widetilde{C}}\!\left(\frac{q_j(r(y))}{\ell_0(y)^4}\right) \;=\; 2m + v_{\widetilde{C}}\bigl(q_j(x_{\mathrm{prim}})\bigr) \;=\; 2m.
+  \]
+  \item \emph{Valuation of $w$:} Similarly, $v \nmid \mathfrak{c}_{I(D_2)}(f_K)$ gives $v_{\widetilde{C}}(f_K(x_{\mathrm{prim}})) = 0$, and $v \nmid \Nm(k)$ gives $u(k) = 0$. Taking $v_{\widetilde{C}}$ of the exact identity $(w(y)/\ell_0(y)^2)^2 = k\cdot f_K(r(y))/\ell_0(y)^4$ yields
+  \[
+    2\,v_{\widetilde{C}}\!\left(\frac{w(y)}{\ell_0(y)^2}\right) \;=\; 0 + 2m + 0 \;=\; 2m
+    \quad\Longrightarrow\quad
+    v_{\widetilde{C}}\!\left(\frac{w(y)}{\ell_0(y)^2}\right) \;=\; m.
+  \]
+  Hence $v_{\widetilde{C}}(\tilde{g}) = 2m + m = 3m \equiv m \pmod 2$.
+  \item \emph{Parity of $m$ via $\ell_1(r(y)) = \xi Y^2$ (without $\det M_{\ell_1}$):} Pass to a prime $\mathfrak{P} \mid u$ of the compositum $L_{\mathrm{comp}} := \Omega' M_2$. Since $v \nmid \disc(\Omega')\,\disc(M_2)$, the local extension $(L_{\mathrm{comp}})_{\mathfrak{P}} / \Omega'_u$ is unramified; hence the base-changed smooth proper model $\mathcal{C}_{8, \mathfrak{P}}$ over $\OO_{(L_{\mathrm{comp}})_{\mathfrak{P}}}$ has geometrically integral special fiber $\widetilde{C}_{8, \mathfrak{P}}$, and the discrete valuation $v_{\widetilde{C}}$ extends uniquely with ramification index~$1$. Because $v \nmid \Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$, at least one of the four coefficients of $\ell_1$ is a $\mathfrak{P}$-adic unit, so $\overline{\ell}_1 \bmod \mathfrak{P}$ is a nonzero linear form on $\PP^3$. Since $\widetilde{D}_{2, \mathfrak{P}} \subset \PP^3_{\overline{k(\mathfrak{P})}}$ is a non-degenerate quartic elliptic curve, $\overline{\ell}_1$ cannot vanish identically on $\widetilde{D}_{2, \mathfrak{P}}$; thus $v_{\widetilde{C}}(\ell_1(x_{\mathrm{prim}})) = 0$ and
+  \[
+    v_{\widetilde{C}}\!\left(\frac{\ell_1(r(y))}{\ell_0(y)^2}\right) \;=\; m + v_{\widetilde{C}}\bigl(\ell_1(x_{\mathrm{prim}})\bigr) \;=\; m.
+  \]
+  On the other hand, the exact identity $\ell_1(r(y))/\ell_0(y)^2 = \xi\cdot(Y/\ell_0)^2$ together with $v \nmid \Nm(\xi)$ gives
+  \[
+    m \;=\; v_{\widetilde{C}}(\xi) + 2\,v_{\widetilde{C}}(Y/\ell_0) \;=\; 0 + 2e \;\equiv\; 0 \pmod 2
+  \]
+  (note that $Y \not\equiv 0$ on $C_8^\pm$, so $e := v_{\widetilde{C}}(Y/\ell_0) \in \Z$ is finite). Therefore $v_{\widetilde{C}}(\tilde{g}) = 3m = 6e \equiv 0 \pmod 2$.
+  \item \emph{Grothendieck purity:} The quaternion class $(\tilde{g}, \gamma) \in \Br((C_8^\pm)_{\Omega'_u})[2]$ has trivial residue at every horizontal divisor (by Theorem~\ref{thm:ct32_formula}(1)) and trivial residue along the unique special fiber $\widetilde{C}_{8, u}$ (since $\operatorname{res}_{\widetilde{C}}(\tilde{g}, \gamma) = \overline{\gamma}^{\,v_{\widetilde{C}}(\tilde{g})} = 1$ in $k(u)^\times/k(u)^{\times 2}$). By Grothendieck's purity theorem for the Brauer group of the regular $2$-dimensional scheme $\mathcal{C}_{8, u}$~\cite{Gro1968}, $(\tilde{g}, \gamma)$ extends to an element of $\Br(\mathcal{C}_{8, u})[2]$. Every point $y_v \in C_8^\pm(\Q_v)$ extends uniquely to an $\OO_{\Omega'_u}$-section $\tilde{y}_v : \operatorname{Spec}\OO_{\Omega'_u} \to \mathcal{C}_{8, u}$, and pulling back lands in $\Br(\OO_{\Omega'_u}) = 0$, proving $(g(y_v), \gamma)_{\Omega'_u} = +1$. \hfill$\square$
+\end{enumerate}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:biquad}: Degree-\texorpdfstring{$\le 8$}{<= 8} Biquadratic Descent and Parallel \texorpdfstring{$S$}{S}-Units}\label{sec:biquad}
+%==============================================================================
+
+\subsection{Proof of Theorem~\ref{thm:biquad}}
+\emph{Part~(1).} Suppose $\sigma \in \Gal(\Omega'/\Q)$ has order~$2$ and satisfies $\sigma(D)/D = r_D^2$ with $N_{\Omega'/F_4}(r_D) = r_D\,\sigma(r_D) = +1$, where $F_4 = (\Omega')^\sigma$. By Hilbert's Theorem~90, $T := c + \sigma(c)/r_D \neq 0$ (for some $c \in \Omega'$) satisfies $\sigma(T)/T = r_D$, so $D_0 := D/T^2 \in F_4^\times$ is $\sigma$-invariant. Choosing any $z \in \Omega'^\times$ with $\sigma(z) = -z$ gives $\delta := z^2 \in F_4^\times$ with $\Omega' = F_4(\sqrt{\delta})$ and $L_{16} := \Omega'(\sqrt{D}) = F_4(\sqrt{\delta}, \sqrt{D_0})$, whose three quadratic extensions of $F_4$ are $K_1 = \Omega'$, $K_2 = F_4(\sqrt{D_0})$, and $K_3 = F_4(\sqrt{\delta D_0})$, all of degree~$8$ over $\Q$. Elements of $L_{16}$ are represented directly as pairs $(z_a, z_b) = z_a + z_b\sqrt{D_0} \in (\Omega')^2$ with norm $N_{L_{16}/\Omega'}(z_a, z_b) = z_a^2 - D_0 z_b^2$, and extracting a square root $\sqrt{y_a + y_b\sqrt{D_0}}$ in $L_{16}$ reduces to two square roots in the totally real field $\Omega'$: $n = \sqrt{y_a^2 - D_0 y_b^2}$, $u_1 = \sqrt{(y_a \pm n)/2}$, $u_2 = y_b/(2u_1)$ (implemented via real embeddings in \texttt{raiz\_real.py} and verified by exact multiplication).
+
+\emph{Part~(2).} In the biquadratic extension $L_{16}/F_4$, the unit and $S$-unit groups are generated modulo index-$2$ Kuroda square roots~\cite{Kuroda1943} by the subfields $K_1, K_2, K_3$. Let $G_f = \prod_b b^{N_b} \in U_{K_f, S}$ ($f = 1, 2, 3$) be genuine $S$-units in factored form such that $G_1 G_2 G_3 \in L_{16}^{\times 2}$ (detected via $\F_2$-linear algebra on quadratic characters at degree-$1$ primes of $L_{16}$). Decompose each $G_f = y_{0,f}\,m_f^2$ with $y_{0,f} := \prod_{N_b \text{ odd}} b$ and $m_f := \prod_b b^{\lfloor N_b/2\rfloor}$. Reducing $y_{0,f}$ modulo squares via an explicit multiplier $\tau_f \in K_f^\times$ gives $h_f := y_{0,f}\,\tau_f^2$, so $G_1 G_2 G_3 = (h_1 h_2 h_3)\prod_{f=1}^3 (m_f/\tau_f)^2$. Taking square roots yields $\sqrt{G_1 G_2 G_3} = \sqrt{h_1 h_2 h_3}\cdot \prod_{f=1}^3 (m_f/\tau_f)$. Since $m_1/\tau_1 \in \Omega'^\times$ has square norm in $\Omega'$ and only the class of $m_f/\tau_f \pmod{K_f^{\times 2}}$ affects $N_{L_{16}/\Omega'}(\cdot) \pmod{\Omega'^{\times 2}}$, replacing $m_f/\tau_f$ by $\tau_f \prod_{\lfloor N_b/2\rfloor \text{ odd}} b$ preserves the exact norm class while keeping all factors tiny (completely avoiding \texttt{bnfisprincipal}).
+
+\emph{Part~(3).} Let $u \in U_{K, S}$, with ideal factorization $(u) = \prod_{P \in G} P^{e_P} \prod_{k=1}^W \prod_{Q \in B_k} Q^{e_Q}$. Because $G$ generates $\Cl(K)$, for each $k \in \{1, \dots, W\}$ there exist integers $a_{k, P}$ ($P \in G$) such that the ideal $I_k := (\prod_{Q \in B_k} Q^{e_Q})(\prod_{P \in G} P^{a_{k,P}}) = (u_k)$ is principal; then $u_k \in U_{K, G \cup B_k}$. The quotient $u\prod_{k=1}^W u_k^{-1}$ has ideal factorization supported solely on $G$, hence lies in $U_{K, G} \subseteq U_{K, G \cup B_1}$. Therefore $u \in \prod_{k=1}^W U_{K, G \cup B_k}$, proving~\eqref{eq:par_sunits}. \hfill$\square$
+
+\subsection{Explicit quartic and octic subfields encountered in \texorpdfstring{$p \in \{4273, 19753, 27409\}$}{p in {4273, 19753, 27409}}}
+In all three primes solved by biquadratic descent, $\Gal(\Omega'/\Q)$ has three involutions; exactly one ($\sigma_2$) descends $D$ to a quartic subfield $F_4$ defined respectively by
+\begin{align*}
+  p = 4273  &:\quad a^4 - 2a^3 - 2139a^2 + 2140a + 1136354 = 0, \\
+  p = 19753 &:\quad a^4 - 2a^3 - 9879a^2 + 9880a + 24364094 = 0, \\
+  p = 27409 &:\quad a^4 - 2a^3 - 13707a^2 + 13708a + 46922498 = 0,
+\end{align*}
+and of the two octic fields $K_2, K_3$ (both of signature $(4, 2)$), one has discriminant $2^{22} q^2 p^4$ (solving in $< 0.5\,$s) while the other has discriminant $2^{20} q^2 p^6$. Table~\ref{tab:subfields} lists the exact invariants and timings. On $p = 27409$, monolithic \texttt{bnfunits}$(K_3, S)$ with extra primes $\{3, 5, 7, 11, 13\}$ overflowed $8\,$GB after $79\,$min; removing those five primes ($135$ prime ideals in $K_3$) required $22\,$GB stack ($12{,}632\,$s on the second round after an auxiliary-character collision), whereas \texttt{conica\_biquad\_par.py} extracted a minimal class-group generating set of size $|G| = 6$, cached \texttt{bnf\_K3\_27409\_cone0.bin} ($695\,$MB), and executed all $22$ batches of $\le 6$ primes across $4$ parallel workers in $3{,}519\,$s using $\le 3\,$GB per worker, delivering an independent $1{,}484$-digit exact conic solution ($9$ generators, $5$ Kuroda roots).
+
+\begin{table}[htbp]
+\centering
+\caption{Quartic and octic subfields in the degree-$\le 8$ biquadratic conic descent (zero degree-$16$ \texttt{bnfinit} calls).}
+\label{tab:subfields}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rllllrr@{}}
+\toprule
+$p$ & Field & Discriminant & $\Cl$ & Regulator & \texttt{bnfinit}$(,1)$ & Conic size \\
+\midrule
+$4273$ & $F_4$ & $2^6 \cdot 4273^2$ & $[2]$ & --- & $< 0.1\,$s & $427\,$d (seq.) \\
+$4273$ & $K_2 = F_4(\sqrt{D_0})$ & $2^{22}\cdot 4271^2\cdot 4273^4$ & $[4, 2, 2]$ & $4.29\times 10^{10}$ & $0.3\,$s & $417\,$d (par.) \\
+$4273$ & $K_3 = F_4(\sqrt{\delta D_0})$ & $2^{20}\cdot 4271^2\cdot 4273^6$ & $[4, 4, 2, 2, 2]$ & $7.80\times 10^{12}$ & $20.7\,$s & \\
+\midrule
+$19753$ & $F_4$ & $2^6 \cdot 19753^2$ & $[2]$ & --- & $< 0.1\,$s & $496\,$d \\
+$19753$ & $K_2 = F_4(\sqrt{D_0})$ & $2^{20}\cdot 19751^2\cdot 19753^6$ & $[8, 4, 2]$ & $8.44\times 10^{15}$ & $207.3\,$s & \\
+$19753$ & $K_3 = F_4(\sqrt{\delta D_0})$ & $2^{22}\cdot 19751^2\cdot 19753^4$ & $[12]$ & $6.61\times 10^{12}$ & $0.5\,$s & \\
+\midrule
+$27409$ & $F_4$ & $2^6 \cdot 27409^2$ & $[12]$ & --- & $< 0.1\,$s & $1484\,$d (par.) \\
+$27409$ & $K_2 = F_4(\sqrt{D_0})$ & $2^{22}\cdot 27407^2\cdot 27409^4$ & $[12, 4, 2]$ & $4.12\times 10^{12}$ & $0.5\,$s & $1504\,$d (seq.) \\
+$27409$ & $K_3 = F_4(\sqrt{\delta D_0})$ & $2^{20}\cdot 27407^2\cdot 27409^6$ & $[24, 4, 2, 2, 2]$ & $4.67\times 10^{15}$ & $1079.2\,$s & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:cert} and Corollary~\ref{cor:100pct}}\label{sec:cert}
+%==============================================================================
+
+\subsection{Local evaluation protocol and self-verification}
+For each of the five primes $p \in \{4273,\allowbreak 5641,\allowbreak 15361,\allowbreak 19753,\allowbreak 27409\}$, every global algebraic object entering~\eqref{eq:CT32_main} is verified by exact equality in PARI/GP before any local symbol is evaluated:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $D_2$, $\ell_1$, $Q$, $c_Q$, and $\ell_1(r(y)) = \xi Y^2$ (exact polynomial identity);
+  \item $A^2 - \beta_2^{(\varepsilon_\theta)} B^2 \equiv c_Q Q^2 \pmod{I(D_2)}$, along with $\Nm_{L_2/K}(X n_\xi) = m^2$ and $w(y)^2 = k\,f_K(r(y))$ on $C_8^\pm$;
+  \item mutual orthogonality of $V_0, \dots, V_3$ and exact conic satisfaction $\sum_{k \neq j} C_{j,k} u_k^2 = 0$ (both for $u$ and for secant variants $u' = Q(v)u - 2B(u, v)v$);
+  \item exact norm-square check $N_{\Omega'/K}(\gamma)/t \in K^{\times 2}$.
+\end{enumerate}
+At each finite place $v$ (all bad primes plus all good primes $v < 100$), \texttt{ct32.py} lifts $6$--$8$ independent $v$-adic points of $D_2(\Q_v)$ to $C_8^\pm(\Q_v)$ via residue-field square roots and Hensel--Newton lifting (\texttt{c8\_local.py}), separating $C_8^+$ from $C_8^-$ by comparing $v(\mathcal{G}_3^+)$ against $v(\mathcal{G}_3^-)$ and increasing $v$-adic precision adaptively ($14 \to 28 \to 54 \to 104$ digits; $40+$ at $v = 2$) whenever any valuation approaches the truncation cutoff. At $v = \infty$ (\texttt{lugar\_real.py}), all $8$ real embeddings of $g(y_\infty)$ and $\gamma$ are evaluated in PARI multiprecision real arithmetic, doubling precision until all signs stabilize across consecutive precisions (stabilizing at $1{,}600$--$12{,}800$ bits, and $51{,}200$ bits for the $4{,}373$-digit control).
+
+\subsection{Complete certified tables}
+Tables~\ref{tab:master}, \ref{tab:targets}, and~\ref{tab:purity} record the complete audited results (independently re-verified with zero discrepancies by \texttt{verify\_artigo12\_32selmer\_cert.py}).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete certified $\CT_{32}(E_p)$ matrix across all five primes ($13$ primary runs in \texttt{selmer32\_certified\_a4.json} plus $3$ archived parallel-conic runs on $27409$). Every single run had $100\%$ local constancy across all tested places and zero errors.}
+\label{tab:master}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rlllrrrllcc@{}}
+\toprule
+$p$ & Mode / Conic & Comp. & Var. & Tgt & Bad & Good & Finite places with $-1$ & Fin. & $\infty$ & $\CT_{32}$ \\
+\midrule
+$4273$ & rat.\ $D_2$-pt & $C_8^+$ & $0$ & $a$ & $16$ & $17$ & $2, 89, 4271, 6719$ & $+1$ & $+1$ & $\mathbf{+1}$ \\
+$4273$ & bq ($427\,$d) & $C_8^+$ & $0$ & $a$ & $17$ & $17$ & $29, 6719, 33329519$ & $-1$ & $-1$ & $\mathbf{+1}$ \\
+$4273$ & bq ($4373\,$d) & $C_8^+$ & $0$ & $a$ & $17$ & $17$ & $2, 29, 6719$ & $-1$ & $-1$ & $\mathbf{+1}$ \\
+$5641$ & rat.\ $D_2$-pt & $C_8^+$ & $0$ & $a$ & $18$ & $18$ & $67, 5639$ & $+1$ & $+1$ & $\mathbf{+1}$ \\
+$15361$ & rat.\ $D_2$-pt & $C_8^+$ & $0$ & $a\beta_2$ & $19$ & $17$ & $31, 89, 419, 15359, 2858393$ & $-1$ & $-1$ & $\mathbf{+1}$ \\
+\midrule
+$19753$ & bq ($496\,$d) & $C_8^+$ & $0$ & $a$ & $24$ & $17$ & $5, 97, 179, 92809$ & $+1$ & $-1$ & $\mathbf{-1}$ \\
+$19753$ & bq ($496\,$d) & $C_8^+$ & $1$ & $a$ & $24$ & $17$ & $2, 97, 167, 179$ & $+1$ & $-1$ & $\mathbf{-1}$ \\
+$19753$ & bq ($496\,$d) & $C_8^+$ & $3$ & $a$ & $25$ & $15$ & $5, 71, 97, 179, 19751$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+$19753$ & bq ($496\,$d) & $C_8^-$ & $0$ & $a$ & $22$ & $17$ & $97, 92809, 208884001$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+\midrule
+$27409$ & seq ($1504\,$d) & $C_8^+$ & $0$ & $a$ & $22$ & $15$ & $2, 7, 11, 23, 27407, 92161933, 176493991$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+$27409$ & seq ($1504\,$d) & $C_8^+$ & $1$ & $a$ & $22$ & $15$ & $7, 27407, 92161933$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+$27409$ & seq ($1504\,$d) & $C_8^+$ & $3$ & $a$ & $22$ & $15$ & $23, 223, 27407, 92161933$ & $+1$ & $-1$ & $\mathbf{-1}$ \\
+$27409$ & seq ($1504\,$d) & $C_8^-$ & $0$ & $a$ & $23$ & $15$ & $2, 23, 25609, 176493991$ & $+1$ & $-1$ & $\mathbf{-1}$ \\
+$27409$ & par ($1484\,$d) & $C_8^+$ & $1$ & $a$ & $22$ & $15$ & $2, 7, 11, 92161933, 608402801$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+$27409$ & par ($1484\,$d) & $C_8^+$ & $3$ & $a$ & $22$ & $15$ & $23, 92161933, 7568856793$ & $-1$ & $+1$ & $\mathbf{-1}$ \\
+$27409$ & par ($1484\,$d) & $C_8^-$ & $0$ & $a$ & $22$ & $16$ & $7, 11, 25609, 390443591$ & $+1$ & $-1$ & $\mathbf{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Target-invariance cross-checks and inadmissible negative control ($-a$).}
+\label{tab:targets}
+\small
+\begin{tabular}{@{}rlllcl@{}}
+\toprule
+$p$ & Target $t$ & Admissible? & Non-constant places & $\CT_{32}$ & Finite places with $-1$ \\
+\midrule
+$4273$ & $a\beta_2$ & Yes & $\emptyset$ & $\mathbf{+1}$ & $2, 5, 29, 181$ (real $+1$) \\
+$4273$ & $-a$ & \textbf{No} & $\{2, \infty\}$ & undef. & fails constancy at $v=2, \infty$ \\
+$19753$ & $a\beta_2$ & Yes & $\emptyset$ & $\mathbf{-1}$ & $2, 5, 97, 179, 14009, 14737$ (real $-1$) \\
+$27409$ & $2a$ & Yes & $\emptyset$ & $\mathbf{-1}$ & $7, 11, 23$ (real $+1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Grothendieck-purity ideal content audit $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$ (Theorem~\ref{thm:purity}), eliminating all unfactored cofactors of $\det M_{\ell_1}$.}
+\label{tab:purity}
+\small
+\begin{tabular}{@{}rrrlc@{}}
+\toprule
+$p$ & Eliminated $\det M_{\ell_1}$ cofactor & $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$ & Prime factors of $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$ & Missing places \\
+\midrule
+$4273$ & (factored) & $15{,}353{,}125{,}000$ & $\{2, 5, 17\}$ & $\emptyset$ \\
+$5641$ & $540$ digits & $203{,}293{,}448$ & $\{2, 71\}$ & $\emptyset$ \\
+$15361$ & $64$ digits & $501{,}937{,}928$ & $\{2, 89\}$ & $\emptyset$ \\
+$19753$ & $65$ digits & $2{,}077{,}018{,}013{,}125$ & $\{5, 11, 61\}$ & $\emptyset$ \\
+$27409$ & $47$ digits & $113{,}398{,}289{,}384$ & $\{2, 23, 37\}$ & $\emptyset$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{thm:cert} and Corollary~\ref{cor:100pct}}
+Tables~\ref{tab:master}--\ref{tab:purity} together with Theorems~\ref{thm:ct32_formula} and~\ref{thm:purity} establish Theorem~\ref{thm:cert}. In particular, since every prime of $\mathcal{S}_{\mathrm{bad}}$ (including every prime of $\Nm_{M_2/\Q}(\mathfrak{c}(\ell_1))$) has been explicitly tested with constant local symbols and all primes outside $\mathcal{S}_{\mathrm{bad}}$ contribute $+1$ by Theorem~\ref{thm:purity}, we obtain unconditionally $\CT_{32}(E_{19753}) = -1$ and $\CT_{32}(E_{27409}) = -1$. Applying Theorem~\ref{thm:ct32_formula}(4) proves $\operatorname{rank} E_p(\Q) = 0$ and $\Sha(E_p/\Q)[2^\infty] \cong (\Z/16\Z)^2$ for $p \in \{19753, 27409\}$ purely algebraically. Combining these two curves with the $149$ algebraic rank-$0$ curves ($a \in \{1, 2, 3\}$) and $14$ explicit rank-$2$ curves of~\cite{Arzeno2026A8,Arzeno2026A9} resolves all $165/165$ curves with $p \equiv 1 \pmod 8$, and combining with the $174$ curves ($p \equiv 7 \pmod 8$, corank~$0$) and $365$ curves ($p \equiv 3, 5 \pmod 8$, corank~$1$) resolves all $704/704$ ($100\%$) $2^\infty$-Selmer coranks across $7 \le p \le 50{,}000$ without GRH, BSD, or $L$-functions. \hfill$\square$
+
+%==============================================================================
+\section{Reproducibility and Companion Artifacts}\label{sec:repro}
+%==============================================================================
+
+All computations and certificates are archived in \texttt{selmer\_16\_32\_2026-12-27/} and independently audited by \texttt{verify\_\allowbreak artigo12\_\allowbreak 32selmer\_\allowbreak cert.py} (zero failures):
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{ct32.py}, \texttt{emparelha.py}, \texttt{cones.py}, \texttt{c8\_local.py}, \texttt{lugar\_real.py}: exact theta-pencil construction, conic tangent planes, adaptive $v$-adic Hensel lifting on $C_8^\pm$, and stabilized multiprecision real-place evaluation;
+  \item \texttt{conica\_biquad.py}, \texttt{conica\_biquad\_par.py}, \texttt{raiz\_real.py}: degree-$\le 8$ biquadratic conic solver with mod-$4$ factored Kuroda roots and parallel exact $S$-unit decomposition~\eqref{eq:par_sunits};
+  \item \texttt{selmer32\_certified\_a4.json} and the accompanying parallel-conic archive: full JSON transcripts of all $13$ primary runs, $4$ target-invariance/negative-control runs, and $3$ archived parallel-conic runs on $p = 27409$, together with both independent exact conic files \texttt{conica\_\allowbreak 27409\_\allowbreak p\_0\_123\_\allowbreak bq.txt} ($1{,}504$ digits) and \texttt{conica\_\allowbreak 27409\_\allowbreak p\_0\_123\_\allowbreak bq\_par.txt} ($1{,}484$ digits).
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arzeno2026A8}
+L.~Arzeno,
+\emph{Explicit $4$-Selmer and $8$-Selmer descent on the twin-prime elliptic curve $y^2 = x(x - 2)(x - p)$: Barrucand--Cohn reciprocity, non-trivial $\Sha[2^\infty]$, and certificates up to $200{,}897$-digit conductors},
+preprint (Artigo~8), December 2026.
+
+\bibitem{Arzeno2026A9}
+L.~Arzeno,
+\emph{Explicit $16$-Selmer descent, closed-form quartic splitting, and order-$16$ elements of $\Sha$ on twin-prime and thickened Frey elliptic curves},
+preprint (Artigo~9), December 2026.
+
+\bibitem{Cassels1965}
+J.~W.~S.~Cassels,
+\emph{Arithmetic on curves of genus~$1$. VIII. On conjectures of Birch and Swinnerton-Dyer},
+J.\ Reine Angew.\ Math.\ \textbf{217} (1965), 180--199.
+
+\bibitem{Cassels1998}
+J.~W.~S.~Cassels,
+\emph{Second descents for elliptic curves},
+J.\ Reine Angew.\ Math.\ \textbf{494} (1998), 101--127.
+
+\bibitem{CFS2010}
+J.~E.~Cremona, T.~A.~Fisher, and M.~Stoll,
+\emph{Minimisation and reduction of $2$-, $3$- and $4$-coverings of elliptic curves},
+Algebra Number Theory \textbf{4} (2010), no.~6, 763--820.
+
+\bibitem{CFOSS2015}
+J.~E.~Cremona, T.~A.~Fisher, C.~O'Neil, D.~Simon, and M.~Stoll,
+\emph{Explicit $n$-descent on elliptic curves. III. Algorithms},
+Math.\ Comp.\ \textbf{84} (2015), no.~292, 895--922; arXiv:1107.3516.
+
+\bibitem{Fisher2017}
+T.~Fisher,
+\emph{Higher descents on an elliptic curve with a rational $2$-torsion point},
+Math.\ Comp.\ \textbf{86} (2017), no.~307, 2493--2518; arXiv:1509.03234.
+
+\bibitem{Fisher2022}
+T.~Fisher,
+\emph{On binary quartics and the Cassels--Tate pairing},
+Res.\ Number Theory \textbf{8} (2022), art.~74; arXiv:2208.14977.
+
+\bibitem{Gro1968}
+A.~Grothendieck,
+\emph{Le groupe de Brauer III: Exemples et compl\'ements},
+in \emph{Dix Expos\'es sur la Cohomologie des Sch\'emas}, North-Holland, 1968, pp.~88--188.
+
+\bibitem{Joshi2025}
+K.~Joshi,
+\emph{On the analytic rank of the twin prime elliptic curve $y^2 = x(x - 2)(x - p)$},
+arXiv:2508.12340, August 2025.
+
+\bibitem{Kuroda1943}
+S.~Kuroda,
+\emph{\"Uber den Dirichletschen K\"orper},
+J.\ Fac.\ Sci.\ Imp.\ Univ.\ Tokyo Sect.~I \textbf{4} (1943), 383--406.
+
+\bibitem{PoonenStoll1999}
+B.~Poonen and M.~Stoll,
+\emph{The Cassels--Tate pairing on polarized abelian varieties},
+Ann.\ of Math.\ (2) \textbf{150} (1999), no.~3, 1109--1149.
+
+\bibitem{QiuZhang2002}
+D.~Qiu and X.~Zhang,
+\emph{Mordell--Weil groups and Selmer groups of twin-prime elliptic curves},
+Sci.\ China Ser.\ A \textbf{45} (2002), no.~11, 1372--1380; arXiv:math/0103243.
+
+\bibitem{Sko2001}
+A.~Skorobogatov,
+\emph{Torsors and Rational Points},
+Cambridge Tracts in Mathematics \textbf{144}, Cambridge University Press, 2001.
+
+\bibitem{Stamminger2005}
+S.~Stamminger,
+\emph{Explicit $8$-Descent on Elliptic Curves},
+Ph.D.\ thesis, International University Bremen, December 2005.
+
+\bibitem{Tate1967}
+J.~Tate,
+\emph{Global class field theory},
+in \emph{Algebraic Number Theory} (J.~W.~S.~Cassels and A.~Fr\"ohlich, eds.), Academic Press, 1967, pp.~162--203.
+
+\end{thebibliography}
+
+\end{document}
